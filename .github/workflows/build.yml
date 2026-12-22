@@ -30,7 +30,7 @@ jobs:
         if: failure()
         run: |
           find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep 26.3 > jars.txt || true
-          CP=$(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | paste -sd:)
+          CP=$(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -v '26\.2' | paste -sd:)
           p=com.mojang.renderpearl.api
           javap -cp "$CP" $p.commands.RenderPass $p.commands.CommandEncoder $p.device.GpuDevice $p.pipeline.RenderPipeline\$Builder $p.buffers.GpuBuffer \
             net.minecraft.client.renderer.StagedVertexBuffer net.minecraft.client.renderer.StagedVertexBuffer\$ExecuteInfo \
