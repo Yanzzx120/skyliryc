@@ -135,7 +135,7 @@ public final class SkyDome {
             pass.setPipeline(PIPELINE);
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transforms);
-            pass.setVertexBuffer(0, info.vertexBuffer());
+            pass.setVertexBuffer(0, info.vertexBuffer().slice());
             pass.setIndexBuffer(info.indexBuffer(), info.indexType());
             pass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);
         }
