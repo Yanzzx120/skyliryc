@@ -23,6 +23,23 @@ jobs:
         run: |
           msg=$( (grep -A25 'What went wrong' build.log | head -40; grep -A4 'error:' build.log | head -90) | head -c 30000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::error title=build-log::$msg"
+      - name: Diag API
+        if: failure()
+        run: |
+          find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep 26.3 > jars.txt || true
+          CP=$(paste -sd: jars.txt)
+          : > all.txt
+          for j in $(cat jars.txt); do unzip -Z1 "$j" | grep '\.class$' >> all.txt || true; done
+          names='PrimitiveTopology|GpuBufferSlice|GpuBuffer|RenderPipeline|RenderPass|CommandEncoder|GpuTextureView|VertexFormat|RenderSystem|StagedVertexBuffer|RenderPipelines|RenderType|RenderTarget|GpuDevice|DynamicUniforms'
+          grep -E "/($names)\.class$" all.txt | sort -u > found.txt || true
+          emit(){ head -c 30000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}' > e.txt; echo "::error title=$1::$(cat e.txt)"; }
+          emit classes found.txt
+          cls=$(grep -E '/(StagedVertexBuffer|RenderPass|CommandEncoder|RenderTarget)\.class$' found.txt | sed 's/\.class//; s#/#.#g')
+          javap -cp "$CP" $cls 'net.minecraft.client.renderer.StagedVertexBuffer$ExecuteInfo' > sig.txt 2>&1 || true
+          emit sig sig.txt
+          pl=$(grep -E '/RenderPipeline\.class$' found.txt | head -1 | sed 's/\.class//; s#/#.#g')
+          (javap -cp "$CP" "$pl" "$pl\$Builder"; javap -cp "$CP" net.minecraft.client.renderer.RenderPipelines | grep -i -E 'debug|register'; javap -cp "$CP" com.mojang.blaze3d.systems.RenderSystem | grep -E 'getDevice|DynamicUniforms|ModelView|bindDefault|vertexSorting|getProjection'; javap -cp "$CP" net.minecraft.client.renderer.rendertype.RenderType | grep BUFFER) > sig2.txt 2>&1 || true
+          emit sig2 sig2.txt
       - uses: actions/upload-artifact@v4
         with:
           name: skylyrics-jar
