@@ -1,10 +1,7 @@
 name: build
 on:
   push:
-    branches: [main]
   workflow_dispatch:
-permissions:
-  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,19 +23,6 @@ jobs:
         run: |
           msg=$( (grep -A25 'What went wrong' build.log | head -40; grep -A4 'error:' build.log | head -90) | head -c 30000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::error title=build-log::$msg"
-      - name: Diag API
-        if: failure()
-        run: |
-          find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep 26.3 > jars.txt || true
-          CP=$(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -v '26\.2' | paste -sd:)
-          p=com.mojang.renderpearl.api
-          javap -cp "$CP" $p.commands.RenderPass $p.commands.CommandEncoder $p.device.GpuDevice $p.pipeline.RenderPipeline\$Builder $p.buffers.GpuBuffer \
-            net.minecraft.client.renderer.StagedVertexBuffer net.minecraft.client.renderer.StagedVertexBuffer\$ExecuteInfo \
-            com.mojang.blaze3d.systems.RenderSystem net.minecraft.client.renderer.RenderPipelines \
-            com.mojang.blaze3d.platform.InputConstants com.mojang.blaze3d.platform.InputConstants\$Type net.minecraft.client.KeyMapping \
-            com.mojang.blaze3d.vertex.VertexConsumer com.mojang.blaze3d.ProjectionType net.minecraft.client.renderer.rendertype.RenderType net.minecraft.client.renderer.DynamicGpuData > sig.txt 2>&1 || true
-          git checkout --orphan diag-out && git rm -rqf --cached . && git add -f sig.txt
-          git -c user.name=ci -c user.email=ci@local commit -qm diag && git push -qf origin diag-out
       - uses: actions/upload-artifact@v4
         with:
           name: skylyrics-jar

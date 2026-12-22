@@ -28,7 +28,7 @@ public class SkyLyricsClient implements ClientModInitializer {
 
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skylyrics", "main"));
         menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.skylyrics.menu", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, category));
+                "key.skylyrics.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, category));
 
         // Langit custom (digambar sekali per frame setelah terrain translucent)
         LevelRenderEvents.AFTER_TRANSLUCENT_TERRAIN.register(ctx -> SkyDome.render(ctx.poseStack()));
