@@ -55,8 +55,8 @@ public final class SkyDome {
     private static final Matrix4f TEXTURE_MATRIX = new Matrix4f();
     private static StagedVertexBuffer staged;
 
-    private static final float[] LATS = {-40, -10, 0, 6, 14, 24, 36, 50, 66, 78, 90};
-    private static final int STARS = 400;
+    private static final float[] LATS = {-90, -55, -25, -10, 0, 8, 20, 36, 56, 76, 90};
+    private static final int STARS = 160;
     private static final float[] SD = new float[STARS * 3];
     private static final float[] SU = new float[STARS * 3];
     private static final float[] SV = new float[STARS * 3];
@@ -143,7 +143,7 @@ public final class SkyDome {
 
     // ---------- gradasi ----------
     private static void gradient(VertexConsumer b, Matrix4fc m, Preset p, float r) {
-        int seg = 28;
+        int seg = 20;
         for (int i = 0; i < LATS.length - 1; i++) {
             int c0 = colorAt(LATS[i], p);
             int c1 = colorAt(LATS[i + 1], p);
@@ -172,21 +172,21 @@ public final class SkyDome {
             float cx = SD[i * 3] * r, cy = SD[i * 3 + 1] * r, cz = SD[i * 3 + 2] * r;
             float ux = SU[i * 3] * s, uy = SU[i * 3 + 1] * s, uz = SU[i * 3 + 2] * s;
             float vx = SV[i * 3] * s, vy = SV[i * 3 + 1] * s, vz = SV[i * 3 + 2] * s;
-            float[][] q = {
-                    {cx - ux - vx, cy - uy - vy, cz - uz - vz},
-                    {cx + ux - vx, cy + uy - vy, cz + uz - vz},
-                    {cx + ux + vx, cy + uy + vy, cz + uz + vz},
-                    {cx - ux + vx, cy - uy + vy, cz - uz + vz}
-            };
-            // dua sisi supaya tidak hilang karena culling
-            for (int k = 0; k < 4; k++) raw(b, m, q[k][0], q[k][1], q[k][2], col);
-            for (int k = 3; k >= 0; k--) raw(b, m, q[k][0], q[k][1], q[k][2], col);
+            // dua sisi supaya tidak hilang karena culling; tanpa alokasi per frame
+            raw(b, m, cx - ux - vx, cy - uy - vy, cz - uz - vz, col);
+            raw(b, m, cx + ux - vx, cy + uy - vy, cz + uz - vz, col);
+            raw(b, m, cx + ux + vx, cy + uy + vy, cz + uz + vz, col);
+            raw(b, m, cx - ux + vx, cy - uy + vy, cz - uz + vz, col);
+            raw(b, m, cx - ux + vx, cy - uy + vy, cz - uz + vz, col);
+            raw(b, m, cx + ux + vx, cy + uy + vy, cz + uz + vz, col);
+            raw(b, m, cx + ux - vx, cy + uy - vy, cz + uz - vz, col);
+            raw(b, m, cx - ux - vx, cy - uy - vy, cz - uz - vz, col);
         }
     }
 
     // ---------- aurora ----------
     private static void aurora(VertexConsumer b, Matrix4fc m, Preset p, float time, float r) {
-        int seg = 80;
+        int seg = 48;
         for (int j = 0; j < seg; j++) {
             float a0 = (float) (j * Math.PI * 2 / seg), a1 = (float) ((j + 1) * Math.PI * 2 / seg);
             float top0 = 40f + 7f * (float) Math.sin(a0 * 3 + time * 0.5f);

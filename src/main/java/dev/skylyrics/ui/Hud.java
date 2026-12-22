@@ -34,8 +34,8 @@ public final class Hud {
         boolean song = !LyricsManager.lines.isEmpty();
 
         int ph = song ? 26 : 16;
-        int pw = song ? Math.max(100, Math.min(190, sw - 120)) : Math.min(120, sw - 120);
-        int px = (sw - pw) / 2, py = 4;
+        int pw = song ? Math.max(100, Math.min(190, sw - 120)) : font.width("Sky Lyrics") + 18;
+        int px = (sw - pw) / 2, py = 28; // di bawah tombol menu/FPS Zalith
         Glass.pill(c, px, py, pw, ph, 0.9f);
 
         if (song) {
@@ -55,7 +55,7 @@ public final class Hud {
                 if (f > 0f) Glass.rounded(c, tx, by, Math.max(2, (int) (tw * f)), 2, 1, Glass.white(235));
             }
         } else {
-            String s = font.plainSubstrByWidth("Sky Lyrics  /skylyrics", pw - 10);
+            String s = "Sky Lyrics";
             c.text(font, s, px + (pw - font.width(s)) / 2, py + 4, 0xFFFFFFFF, true);
         }
 

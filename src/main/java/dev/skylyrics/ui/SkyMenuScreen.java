@@ -52,6 +52,7 @@ public class SkyMenuScreen extends Screen {
     private Hit dragging;
     private int mx, my;
     private EditBox artistField, titleField;
+    private EditBox typing; // field yang sedang diisi lewat keyboard mod
 
     public SkyMenuScreen() {
         super(Component.literal("Sky Lyrics"));
@@ -112,6 +113,12 @@ public class SkyMenuScreen extends Screen {
         int cx = px + sw + 12, cy = py + 12, cw = pw - sw - 24, ch = ph - 24;
         artistField.visible = false;
         titleField.visible = false;
+
+        if (typing != null) {
+            hits.clear(); // tab samping dinonaktifkan selama mengetik
+            keyboard(c, px, py, pw, ph);
+            return;
+        }
 
         if (tab == Tab.OVERVIEW) overview(c, cx, cy, cw);
         else if (tab == Tab.SKIES) skies(c, cx, cy, cw, ch);
@@ -179,6 +186,8 @@ public class SkyMenuScreen extends Screen {
         titleField.setWidth(half - 12);
         artistField.visible = true;
         titleField.visible = true;
+        hits.add(new Hit(x, y, half, 16, () -> openKeyboard(artistField), null));
+        hits.add(new Hit(x + half + 6, y, half, 16, () -> openKeyboard(titleField), null));
         y += 21;
 
         int bw = (w - 12) / 3;
@@ -239,6 +248,45 @@ public class SkyMenuScreen extends Screen {
         y += 27;
         button(c, x, y, 90, 18, "Reset", false, () -> {
             Config.I = new Config();
+        });
+    }
+
+    // ------------------------------------------------------------------ keyboard
+    private void openKeyboard(EditBox field) {
+        typing = field;
+        field.visible = true;
+        setFocused(field);
+        field.setFocused(true);
+    }
+
+    private void keyboard(GuiGraphicsExtractor c, int px, int py, int pw, int ph) {
+        Glass.panel(c, px, py, pw, ph, 14, 1.6f);
+        String name = typing == artistField ? "Artist" : "Title";
+        c.text(font, name + ": " + typing.getValue() + "_", px + 10, py + 10, 0xFFFFFFFF, true);
+        String[] rows = {"1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm'-."};
+        int gap = 3;
+        int kw = (pw - 16 - gap * 9) / 10;
+        int kh = Math.max(14, Math.min(28, (ph - 30 - gap * 5) / 5));
+        int y = py + 26;
+        for (String row : rows) {
+            int x = px + (pw - (row.length() * (kw + gap) - gap)) / 2;
+            for (char ch : row.toCharArray()) {
+                String key = String.valueOf(ch);
+                button(c, x, y, kw, kh, key, false, () -> typing.setValue(typing.getValue() + key));
+                x += kw + gap;
+            }
+            y += kh + gap;
+        }
+        int bw = (pw - 16 - gap * 2) / 3;
+        button(c, px + 8, y, bw, kh, "Spasi", false, () -> typing.setValue(typing.getValue() + " "));
+        button(c, px + 8 + bw + gap, y, bw, kh, "Hapus", false, () -> {
+            String v = typing.getValue();
+            if (!v.isEmpty()) typing.setValue(v.substring(0, v.length() - 1));
+        });
+        button(c, px + 8 + 2 * (bw + gap), y, bw, kh, "Selesai", true, () -> {
+            typing.setFocused(false);
+            setFocused(null);
+            typing = null;
         });
     }
 
@@ -305,7 +353,6 @@ public class SkyMenuScreen extends Screen {
     // ------------------------------------------------------------------ input
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (super.mouseClicked(event, doubleClick)) return true;
         double x = event.x(), y = event.y();
         for (int i = hits.size() - 1; i >= 0; i--) {
             Hit h = hits.get(i);
@@ -318,7 +365,7 @@ public class SkyMenuScreen extends Screen {
                 return true;
             }
         }
-        return false;
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
